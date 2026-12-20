@@ -104,7 +104,7 @@ const UNSPLASH_FALLBACK = unsplash("1514432324607-a09d9b4aefdd", 1600);
 const HERO_IMAGE = pexels("30294323", 1800);
 const HERO_FALLBACK_IMAGE = UNSPLASH_FALLBACK;
 
-// Pool stok lama (Pexels yang sudah terbukti tampil) + tambahan variasi baru (Unsplash)
+// Pool stok lama (Pexels) + tambahan variasi baru (Unsplash)
 const STOCK_PHOTOS = {
   // --- Pexels asli ---
   caramelLatte: pexels("5305639", 1000),
@@ -182,7 +182,7 @@ const STOCK_PHOTOS = {
   friedEgg: unsplash("1525351326368-efbb5cb6814d"),
 };
 
-// Daftar fallback berantai per kategori (mengutamakan foto Pexels lama yang terbukti aktif)
+// Daftar fallback berantai per kategori
 const CATEGORY_FALLBACKS: Record<MenuCategory, string[]> = {
   Coffee: [
     STOCK_PHOTOS.icedLatte,
@@ -1602,11 +1602,6 @@ function detectLightSurface(el: Element | null): boolean {
 // 2. SMALL UI COMPONENTS (SPLIT WORDS GSAP, LOGO, SAFE IMAGE, CURSOR)
 // ============================================================================
 
-/**
- * Judul muncul per kata menggunakan GSAP + ScrollTrigger.
- * - immediate = true untuk judul Hero di layar atas.
- * - immediate = false untuk judul section saat discroll.
- */
 function SplitWords({
   text,
   className = "",
@@ -1818,7 +1813,7 @@ function CoffeeCursor() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
             style={{ left: r.x, top: r.y }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 w-[2.5rem] h-[2.5rem] rounded-full border ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 w-[2.5rem] h-[2.5rem] rounded-full border-[1px] ${
               r.isLight ? "border-[#9E5A36]" : "border-[#DFA978]"
             }`}
           />
@@ -1832,7 +1827,7 @@ function CoffeeCursor() {
           scale: isPressed ? 0.85 : isInteractive ? 1.3 : 1,
         }}
         transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-        className={`absolute -top-[1.15rem] -left-[1.15rem] w-[2.3rem] h-[2.3rem] rounded-full border flex items-center justify-center shadow-sm backdrop-blur-[1px] ${
+        className={`absolute -top-[1.15rem] -left-[1.15rem] w-[2.3rem] h-[2.3rem] rounded-full border-[1px] flex items-center justify-center shadow-sm backdrop-blur-[1px] ${
           isLightSurface
             ? "border-[#1C1613]/40 bg-[#FAF7F2]/75 text-[#6F3E24]"
             : "border-[#DFA978]/60 bg-[#120E0B]/60 text-[#DFA978]"
@@ -1888,15 +1883,11 @@ function KovaLogo({
       src="/logo.png"
       alt="Logo KOVA Coffee Shop"
       onError={() => setImgError(true)}
-      className={`${className} rounded-full object-cover border border-[#DFA978]/35 bg-[#120E0B]`}
+      className={`${className} rounded-full object-cover border-[1px] border-[#DFA978]/35 bg-[#120E0B]`}
     />
   );
 }
 
-/**
- * SafeImage dengan dukungan multi-fallback berantai (`sources: string[]`)
- * sehingga jika salah satu foto stok gagal dimuat, otomatis mencoba foto berikutnya.
- */
 function SafeImage({
   src,
   sources,
@@ -1938,7 +1929,7 @@ function SafeImage({
   if (!activeSrc) {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center bg-[#1C1613] text-[#EAE1D3] p-[1.5rem] text-center ${className}`}
+        className={`w-[100%] h-[100%] flex flex-col items-center justify-center bg-[#1C1613] text-[#EAE1D3] p-[1.5rem] text-center ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -2085,7 +2076,7 @@ export function App() {
     [activeCategory],
   );
 
-  // Preload foto kategori aktif + foto fallback kategori agar slide tidak blank/kedip
+  // Preload foto kategori aktif + foto fallback kategori
   useEffect(() => {
     const seen = new Set<string>();
     const preloadUrl = (url: string) => {
@@ -2182,7 +2173,7 @@ export function App() {
           transition: { duration: 0.18, ease: EASE_EDITORIAL },
         }}
         whileTap={{ scale: 0.99 }}
-        className={`w-full text-left py-[0.95rem] border-b transition-colors duration-200 flex items-start justify-between gap-[0.875rem] group ${
+        className={`w-[100%] text-left py-[0.95rem] border-b-[1px] transition-colors duration-200 flex items-start justify-between gap-[0.875rem] group ${
           isActivePreview
             ? "border-[#DFA978]/70 bg-white/5 px-[0.75rem] -mx-[0.75rem] rounded-[4px]"
             : "border-white/10 hover:border-[#DFA978]/50"
@@ -2200,7 +2191,7 @@ export function App() {
               {item.name}
             </span>
             {item.badge && (
-              <span className="text-[0.625rem] uppercase tracking-[0.08em] px-[0.45rem] py-[0.125rem] rounded-full border border-[#DFA978]/35 text-[#DFA978] bg-[#DFA978]/10">
+              <span className="text-[0.625rem] uppercase tracking-[0.08em] px-[0.45rem] py-[0.125rem] rounded-full border-[1px] border-[#DFA978]/35 text-[#DFA978] bg-[#DFA978]/10">
                 {item.badge}
               </span>
             )}
@@ -2218,18 +2209,18 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#14100D] text-[#FAF7F2] font-sans selection:bg-[#DFA978] selection:text-[#120E0B]">
+    <div className="min-h-screen w-[100vw] overflow-x-clip bg-[#14100D] text-[#FAF7F2] font-sans selection:bg-[#DFA978] selection:text-[#120E0B]">
       <CoffeeCursor />
 
       {/* ==================== TOP NAVBAR ==================== */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 w-[100vw] z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-[#120E0B] border-b border-white/15 shadow-lg py-[0.75rem]"
-            : "bg-[#120E0B]/85 backdrop-blur-sm border-b border-white/10 py-[1rem]"
+            ? "bg-[#120E0B] border-b-[1px] border-white/15 shadow-lg py-[0.75rem]"
+            : "bg-[#120E0B]/85 backdrop-blur-sm border-b-[1px] border-white/10 py-[1rem]"
         }`}
       >
-        <div className="w-[92%] max-w-[82rem] mx-auto flex items-center justify-between gap-[1rem]">
+        <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto flex items-center justify-between gap-[1rem]">
           <button
             type="button"
             onClick={() => scrollToTarget("#home")}
@@ -2263,7 +2254,7 @@ export function App() {
           </nav>
 
           <div className="flex items-center gap-[0.625rem]">
-            <div className="inline-flex rounded-[2px] border border-white/20 bg-[#1C1613] p-[0.15rem]">
+            <div className="inline-flex rounded-[2px] border-[1px] border-white/20 bg-[#1C1613] p-[0.15rem]">
               {(["id", "en"] as Lang[]).map((code) => (
                 <button
                   key={code}
@@ -2284,7 +2275,7 @@ export function App() {
               href={KOVA_INFO.socials.instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-[0.4rem] border border-white/25 px-[0.875rem] py-[0.45rem] text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-[#FAF7F2] hover:border-[#DFA978] hover:text-[#DFA978] transition-colors"
+              className="hidden sm:inline-flex items-center gap-[0.4rem] border-[1px] border-white/25 px-[0.875rem] py-[0.45rem] text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-[#FAF7F2] hover:border-[#DFA978] hover:text-[#DFA978] transition-colors"
             >
               <InstagramIcon className="w-[0.85rem] h-[0.85rem]" />
               <span>{t.nav.igBtn}</span>
@@ -2294,11 +2285,11 @@ export function App() {
       </header>
 
       <main>
-        {/* ==================== 1. HERO ==================== */}
+        {/* ==================== 1. HERO (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="home"
           data-cursor-theme="dark"
-          className="relative min-h-[100svh] w-full flex items-center overflow-hidden bg-[#120E0B]"
+          className="relative w-[100vw] min-h-[100svh] flex items-center overflow-hidden bg-[#120E0B]"
         >
           <div
             ref={heroBgRef}
@@ -2309,7 +2300,7 @@ export function App() {
               fallbackSrc={HERO_FALLBACK_IMAGE}
               alt="Suasana interior modern KOVA Coffee Shop"
               loading="eager"
-              className="w-full h-full object-cover object-center opacity-70 scale-105"
+              className="w-[100%] h-[100%] object-cover object-center opacity-70 scale-105"
             />
           </div>
 
@@ -2323,12 +2314,12 @@ export function App() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[10rem] z-[1] bg-gradient-to-t from-[#120E0B] to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[14vw] sm:h-[10vw] z-[1] bg-gradient-to-t from-[#120E0B] to-transparent"
           />
 
-          <div className="relative z-10 w-[92%] max-w-[82rem] mx-auto pt-[6.5rem] pb-[4.5rem]">
-            <div className="max-w-[38rem]">
-              <h1 className="font-serif text-[clamp(2.85rem,6.6vw,5.15rem)] font-semibold leading-[1.03] tracking-[-0.015em] text-[#FAF7F2]">
+          <div className="relative z-10 w-[92%] md:w-[90%] lg:w-[88%] mx-auto pt-[18vw] sm:pt-[11vw] lg:pt-[7vw] pb-[10vw] sm:pb-[6vw] lg:pb-[4vw]">
+            <div className="w-[100%] md:w-[75%] lg:w-[58%]">
+              <h1 className="font-serif text-[2.85rem] sm:text-[4.15rem] lg:text-[5.15rem] font-semibold leading-[1.03] tracking-[-0.015em] text-[#FAF7F2]">
                 <span className="block">
                   <SplitWords text={t.hero.titleLine1} immediate />
                 </span>
@@ -2345,7 +2336,7 @@ export function App() {
                   delay: 0.35,
                   ease: EASE_EDITORIAL,
                 }}
-                className="mt-[1.5rem] max-w-[31rem] text-[0.9375rem] sm:text-[1.05rem] leading-[1.7] text-[#EAE1D3]/85"
+                className="mt-[1.5rem] w-[100%] sm:w-[85%] lg:w-[82%] text-[0.9375rem] sm:text-[1.05rem] leading-[1.7] text-[#EAE1D3]/85"
               >
                 {t.hero.desc}
               </motion.p>
@@ -2384,11 +2375,11 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 2. HIGHLIGHTS ==================== */}
+        {/* ==================== 2. HIGHLIGHTS (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="highlights"
           data-cursor-theme={isEvening ? "dark" : "light"}
-          className={`relative scroll-mt-[4rem] overflow-hidden w-full py-[4.5rem] sm:py-[6rem] lg:py-[7rem] ${
+          className={`relative scroll-mt-[4rem] overflow-hidden w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] ${
             baseMood === "evening" ? "bg-[#17120E]" : "bg-[#FAF7F2]"
           } ${isEvening ? "text-[#F6F1E9]" : "text-[#1C1613]"}`}
         >
@@ -2411,11 +2402,11 @@ export function App() {
             }`}
           />
 
-          <div className="relative z-10 w-[94%] max-w-[84rem] mx-auto">
+          <div className="relative z-10 w-[94%] lg:w-[92%] mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-[1.5rem] pb-[2.25rem] sm:pb-[2.75rem]">
-              <div className="max-w-[38rem]">
+              <div className="w-[100%] md:w-[58%]">
                 <h2
-                  className={`font-serif text-[clamp(2rem,4.5vw,3.15rem)] font-semibold leading-[1.08] transition-colors duration-700 ${
+                  className={`font-serif text-[2rem] sm:text-[2.6rem] lg:text-[3.15rem] font-semibold leading-[1.08] transition-colors duration-700 ${
                     isEvening ? "text-[#FAF7F2]" : "text-[#1C1613]"
                   }`}
                 >
@@ -2424,7 +2415,7 @@ export function App() {
               </div>
 
               <div
-                className={`grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-[0.25rem] rounded-[4px] border shrink-0 transition-colors duration-700 ${
+                className={`grid grid-cols-2 sm:inline-flex w-[100%] sm:w-auto p-[0.25rem] rounded-[4px] border-[1px] shrink-0 transition-colors duration-700 ${
                   isEvening
                     ? "border-white/15 bg-[#221B16]"
                     : "border-[#1C1613]/15 bg-[#EDE6DA]"
@@ -2447,7 +2438,7 @@ export function App() {
                   onClick={() => handleMoodSwitch("evening")}
                   className={`inline-flex items-center justify-center gap-[0.45rem] px-[1rem] py-[0.6rem] text-[0.72rem] font-semibold uppercase tracking-wider rounded-[3px] transition-all duration-500 ${
                     isEvening
-                      ? "bg-[#17120E] text-[#FAF7F2] border border-[#DFA978]/35 shadow-sm"
+                      ? "bg-[#17120E] text-[#FAF7F2] border-[1px] border-[#DFA978]/35 shadow-sm"
                       : "text-[#1C1613]/75 hover:text-[#1C1613]"
                   }`}
                 >
@@ -2457,7 +2448,7 @@ export function App() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-[1.5rem] items-stretch">
+            <div className="w-[100%] grid grid-cols-1 lg:grid-cols-12 gap-[1.5rem] items-stretch">
               <motion.div
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -2467,7 +2458,7 @@ export function App() {
                   y: -4,
                   transition: { duration: 0.25, ease: EASE_EDITORIAL },
                 }}
-                className="lg:col-span-8 xl:col-span-9 relative rounded-[8px] overflow-hidden min-h-[28rem] sm:min-h-[34rem] lg:min-h-[41rem] bg-[#120E0B] shadow-2xl"
+                className="lg:col-span-8 xl:col-span-9 w-[100%] relative rounded-[8px] overflow-hidden min-h-[85vw] sm:min-h-[54vw] lg:min-h-[44vw] bg-[#120E0B] shadow-2xl"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -2491,7 +2482,7 @@ export function App() {
                           : t.highlights.dayLabel
                       }`}
                       loading="eager"
-                      className="w-full h-full object-cover"
+                      className="w-[100%] h-[100%] object-cover"
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -2505,7 +2496,7 @@ export function App() {
                   }}
                 />
 
-                <div className="relative z-10 h-full min-h-[28rem] sm:min-h-[34rem] lg:min-h-[41rem] flex flex-col justify-end p-[1.5rem] sm:p-[2.5rem] lg:p-[3rem]">
+                <div className="relative z-10 h-[100%] min-h-[85vw] sm:min-h-[54vw] lg:min-h-[44vw] flex flex-col justify-end p-[1.5rem] sm:p-[2.5rem] lg:p-[3rem]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`${activePillar.id}-${lightingMood}-${lang}-copy`}
@@ -2513,9 +2504,9 @@ export function App() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
-                      className="max-w-[40rem]"
+                      className="w-[100%] md:w-[78%]"
                     >
-                      <h3 className="font-serif text-[clamp(1.85rem,3.6vw,3rem)] font-semibold leading-[1.08] text-[#FAF7F2]">
+                      <h3 className="font-serif text-[1.85rem] sm:text-[2.4rem] lg:text-[3rem] font-semibold leading-[1.08] text-[#FAF7F2]">
                         {activePillar.title[lang]}
                       </h3>
                       <p className="mt-[0.75rem] text-[0.95rem] sm:text-[1.05rem] leading-relaxed text-[#EAE1D3]/95">
@@ -2531,7 +2522,7 @@ export function App() {
                         {activePillar.amenities[lang].map((amenity) => (
                           <span
                             key={amenity}
-                            className="inline-flex items-center gap-[0.375rem] rounded-full border border-white/25 bg-[#120E0B]/60 backdrop-blur-sm px-[0.875rem] py-[0.4rem] text-[0.75rem] font-medium text-[#FAF7F2]"
+                            className="inline-flex items-center gap-[0.375rem] rounded-full border-[1px] border-white/25 bg-[#120E0B]/60 backdrop-blur-sm px-[0.875rem] py-[0.4rem] text-[0.75rem] font-medium text-[#FAF7F2]"
                           >
                             <Check className="w-[0.75rem] h-[0.75rem] text-[#DFA978]" />
                             {amenity}
@@ -2543,7 +2534,7 @@ export function App() {
                 </div>
               </motion.div>
 
-              <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-[0.875rem] justify-between">
+              <div className="lg:col-span-4 xl:col-span-3 w-[100%] flex flex-col gap-[0.875rem] justify-between">
                 {HIGHLIGHT_PILLARS.map((pillar, index) => {
                   const isSelected = pillar.id === activePillar.id;
                   const thumb = isEvening
@@ -2569,7 +2560,7 @@ export function App() {
                         transition: { duration: 0.2, ease: EASE_EDITORIAL },
                       }}
                       whileTap={{ scale: 0.99 }}
-                      className={`group flex-1 text-left rounded-[6px] border p-[0.875rem] flex items-center gap-[0.875rem] transition-colors duration-300 ${
+                      className={`group flex-1 w-[100%] text-left rounded-[6px] border-[1px] p-[0.875rem] flex items-center gap-[0.875rem] transition-colors duration-300 ${
                         isSelected
                           ? isEvening
                             ? "bg-[#241C16] border-[#DFA978]/55 text-[#FAF7F2] shadow-lg"
@@ -2579,12 +2570,12 @@ export function App() {
                             : "bg-white/90 border-[#1C1613]/15 text-[#1C1613] hover:border-[#9E5A36]/50"
                       }`}
                     >
-                      <div className="w-[4.75rem] h-[5.25rem] sm:w-[5.25rem] sm:h-[5.75rem] rounded-[4px] overflow-hidden shrink-0 bg-[#120E0B]">
+                      <div className="w-[26%] sm:w-[22%] lg:w-[30%] aspect-[4/5] rounded-[4px] overflow-hidden shrink-0 bg-[#120E0B]">
                         <SafeImage
                           src={thumb}
                           fallbackSrc={pillar.fallbackImageUrl}
                           alt={pillar.title[lang]}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-[100%] h-[100%] object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       </div>
 
@@ -2617,17 +2608,17 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 3. MENU ==================== */}
+        {/* ==================== 3. MENU (FULL-SCREEN SECTION: vw, LAYOUT: %) ==================== */}
         <section
           id="menu"
           data-cursor-theme="dark"
-          className="relative scroll-mt-[4rem] w-full bg-[#1C1815] text-[#FAF7F2] border-t border-white/10"
+          className="relative scroll-mt-[4rem] w-[100vw] bg-[#1C1815] text-[#FAF7F2] border-t-[1px] border-white/10"
         >
-          <div className="flex flex-col lg:flex-row">
+          <div className="w-[100%] flex flex-col lg:flex-row">
             {/* SIDEBAR KIRI KHUSUS MENU */}
-            <aside className="w-full lg:w-[15.5rem] xl:w-[17rem] shrink-0 bg-[#120E0B] border-b lg:border-b-0 lg:border-r border-white/10 lg:sticky lg:top-[4rem] lg:self-start lg:h-[calc(100svh-4rem)] flex flex-col justify-between z-20">
-              <div className="p-[1rem] sm:p-[1.25rem] lg:px-[1.5rem] lg:py-[2rem]">
-                <div className="hidden lg:flex items-center gap-[0.625rem] pb-[1.75rem] border-b border-white/10">
+            <aside className="w-[100%] lg:w-[24%] xl:w-[19%] shrink-0 bg-[#120E0B] border-b-[1px] lg:border-b-[0px] lg:border-r-[1px] border-white/10 lg:sticky lg:top-[4rem] lg:self-start lg:h-[calc(100svh-4rem)] flex flex-col justify-between z-20">
+              <div className="w-[100%] p-[1rem] sm:p-[1.25rem] lg:px-[1.5rem] lg:py-[2rem]">
+                <div className="hidden lg:flex items-center gap-[0.625rem] pb-[1.75rem] border-b-[1px] border-white/10">
                   <KovaLogo className="w-[2.2rem] h-[2.2rem]" />
                   <div>
                     <p className="font-serif text-[1.15rem] font-semibold tracking-[0.08em] text-[#FAF7F2] leading-none">
@@ -2641,7 +2632,7 @@ export function App() {
 
                 <nav
                   aria-label="Kategori Menu KOVA"
-                  className="flex lg:flex-col gap-[0.5rem] lg:gap-[0.35rem] overflow-x-auto lg:overflow-visible pb-[0.25rem] lg:pb-0 lg:mt-[1.75rem]"
+                  className="w-[100%] flex lg:flex-col gap-[0.5rem] lg:gap-[0.35rem] overflow-x-auto lg:overflow-visible pb-[0.25rem] lg:pb-0 lg:mt-[1.75rem]"
                 >
                   {CATEGORIES.map((category) => {
                     const isActive = activeCategory === category;
@@ -2658,7 +2649,7 @@ export function App() {
                           transition: { duration: 0.16, ease: EASE_EDITORIAL },
                         }}
                         onClick={() => handleSelectCategory(category)}
-                        className={`shrink-0 lg:w-full flex items-center justify-between gap-[0.625rem] px-[0.875rem] lg:px-[0.5rem] py-[0.55rem] lg:py-[0.65rem] rounded-full lg:rounded-[4px] border lg:border-0 text-[0.75rem] lg:text-[0.8125rem] font-semibold uppercase tracking-[0.11em] transition-colors ${
+                        className={`shrink-0 lg:w-[100%] flex items-center justify-between gap-[0.625rem] px-[0.875rem] lg:px-[0.5rem] py-[0.55rem] lg:py-[0.65rem] rounded-full lg:rounded-[4px] border-[1px] lg:border-[0px] text-[0.75rem] lg:text-[0.8125rem] font-semibold uppercase tracking-[0.11em] transition-colors ${
                           isActive
                             ? "border-[#DFA978] bg-[#DFA978]/15 lg:bg-transparent text-[#DFA978]"
                             : "border-white/15 text-[#EAE1D3]/75 hover:text-[#FAF7F2]"
@@ -2666,7 +2657,7 @@ export function App() {
                       >
                         <span className="inline-flex items-center gap-[0.55rem]">
                           <span
-                            className={`w-[0.6rem] h-[0.6rem] rounded-full border-2 transition-all ${
+                            className={`w-[0.6rem] h-[0.6rem] rounded-full border-[2px] transition-all ${
                               isActive
                                 ? "border-[#DFA978] bg-[#DFA978]/25 scale-110"
                                 : "border-white/25 bg-transparent"
@@ -2685,7 +2676,7 @@ export function App() {
             </aside>
 
             {/* AREA KONTEN MENU */}
-            <div className="relative flex-1 overflow-hidden">
+            <div className="relative w-[100%] lg:w-[76%] xl:w-[81%] overflow-hidden">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -2703,7 +2694,7 @@ export function App() {
                       sources={activePreviewSources}
                       alt=""
                       loading="eager"
-                      className="w-full h-full object-cover"
+                      className="w-[100%] h-[100%] object-cover"
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -2716,10 +2707,10 @@ export function App() {
                 />
               </div>
 
-              <div className="relative z-10 px-[1.25rem] sm:px-[2rem] xl:px-[3rem] py-[3rem] lg:py-[4rem]">
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-[2.5rem] xl:gap-[3rem] items-start">
+              <div className="relative z-10 w-[100%] px-[5%] sm:px-[4%] xl:px-[5%] py-[8vw] sm:py-[5vw] lg:py-[4vw]">
+                <div className="w-[100%] grid grid-cols-1 xl:grid-cols-12 gap-[2.5rem] xl:gap-[3rem] items-start">
                   {/* KOLOM PREVIEW LINGKARAN BERSIH + KONTROL DI BAWAH */}
-                  <div className="xl:col-span-5 xl:sticky xl:top-[6rem] flex flex-col items-center text-center">
+                  <div className="xl:col-span-5 xl:sticky xl:top-[6rem] w-[100%] flex flex-col items-center text-center">
                     <motion.div
                       initial={{ opacity: 0, scale: 0.94 }}
                       whileInView={{ opacity: 1, scale: 1 }}
@@ -2732,9 +2723,9 @@ export function App() {
                           damping: 20,
                         },
                       }}
-                      className="relative w-[17rem] h-[17rem] sm:w-[21rem] sm:h-[21rem] rounded-full p-[0.45rem] bg-gradient-to-br from-[#DFA978]/55 via-white/10 to-[#9E5A36]/40 shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
+                      className="relative w-[74%] sm:w-[46%] md:w-[42%] xl:w-[78%] aspect-square rounded-full p-[0.45rem] bg-gradient-to-br from-[#DFA978]/55 via-white/10 to-[#9E5A36]/40 shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
                     >
-                      <div className="relative w-full h-full rounded-full overflow-hidden bg-[#120E0B]">
+                      <div className="relative w-[100%] h-[100%] rounded-full overflow-hidden bg-[#120E0B]">
                         <AnimatePresence mode="wait">
                           <motion.div
                             key={activePreviewItem.id}
@@ -2745,13 +2736,13 @@ export function App() {
                               duration: MENU_SLIDE_DURATION_SEC,
                               ease: EASE_EDITORIAL,
                             }}
-                            className="w-full h-full"
+                            className="w-[100%] h-[100%]"
                           >
                             <SafeImage
                               sources={activePreviewSources}
                               alt={activePreviewItem.name}
                               loading="eager"
-                              className="w-full h-full object-cover object-center"
+                              className="w-[100%] h-[100%] object-cover object-center"
                             />
                           </motion.div>
                         </AnimatePresence>
@@ -2760,7 +2751,7 @@ export function App() {
 
                     {/* Kontrol geser & titik di bawah gambar */}
                     {filteredMenu.length > 1 && (
-                      <div className="mt-[1.35rem] inline-flex items-center gap-[0.55rem] px-[0.95rem] py-[0.5rem] rounded-full bg-[#120E0B]/85 border border-white/15">
+                      <div className="mt-[1.35rem] inline-flex items-center gap-[0.55rem] px-[0.95rem] py-[0.5rem] rounded-full bg-[#120E0B]/85 border-[1px] border-white/15">
                         <button
                           type="button"
                           aria-label="Sebelumnya"
@@ -2805,13 +2796,13 @@ export function App() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.3 }}
-                        className="mt-[1.35rem] max-w-[22rem]"
+                        className="mt-[1.35rem] w-[100%] sm:w-[82%]"
                       >
                         <p className="text-[0.6875rem] font-mono uppercase tracking-[0.2em] text-[#DFA978]">
                           {activePreviewItem.category} •{" "}
                           {getTempDisplay(activePreviewItem.temperature, lang)}
                         </p>
-                        <h3 className="mt-[0.35rem] font-serif text-[clamp(1.65rem,2.6vw,2.15rem)] font-semibold uppercase tracking-[0.04em] text-[#FAF7F2] leading-[1.15]">
+                        <h3 className="mt-[0.35rem] font-serif text-[1.65rem] sm:text-[1.9rem] lg:text-[2.15rem] font-semibold uppercase tracking-[0.04em] text-[#FAF7F2] leading-[1.15]">
                           {activePreviewItem.name}
                         </h3>
                         <p className="mt-[0.6rem] text-[0.875rem] leading-relaxed text-[#EAE1D3]/80">
@@ -2822,8 +2813,8 @@ export function App() {
                   </div>
 
                   {/* KOLOM LIST MENU PER KATEGORI */}
-                  <div className="xl:col-span-7">
-                    <div className="flex items-end justify-between pb-[0.75rem] border-b-2 border-[#FAF7F2]/80">
+                  <div className="xl:col-span-7 w-[100%]">
+                    <div className="w-[100%] flex items-end justify-between pb-[0.75rem] border-b-[2px] border-[#FAF7F2]/80">
                       <h3 className="font-serif text-[1.85rem] font-semibold uppercase tracking-[0.06em] text-[#FAF7F2]">
                         <SplitWords text={activeCategory} immediate />
                       </h3>
@@ -2831,7 +2822,7 @@ export function App() {
                         {filteredMenu.length} menu
                       </span>
                     </div>
-                    <div className="mt-[0.35rem] grid grid-cols-1 md:grid-cols-2 gap-x-[2.25rem]">
+                    <div className="mt-[0.35rem] w-[100%] grid grid-cols-1 md:grid-cols-2 gap-x-[2.25rem]">
                       {filteredMenu.map((item, idx) =>
                         renderMenuRow(item, idx),
                       )}
@@ -2843,18 +2834,18 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 4. GOOGLE REVIEW (HEADLINE DI TENGAH, TANPA SUBTITLE) ==================== */}
+        {/* ==================== 4. GOOGLE REVIEW (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="reviews"
           data-cursor-theme="light"
-          className="scroll-mt-[4rem] w-full py-[5rem] sm:py-[6.5rem] bg-[#F6F1E9] text-[#1C1613]"
+          className="scroll-mt-[4rem] w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] bg-[#F6F1E9] text-[#1C1613]"
         >
-          <div className="w-[92%] max-w-[82rem] mx-auto">
-            <div className="text-center max-w-[36rem] mx-auto">
-              <h2 className="font-serif text-[clamp(2.35rem,5vw,3.5rem)] font-semibold leading-[1.08] text-[#1C1613]">
+          <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto">
+            <div className="text-center w-[100%] sm:w-[70%] lg:w-[50%] mx-auto">
+              <h2 className="font-serif text-[2.35rem] sm:text-[2.95rem] lg:text-[3.5rem] font-semibold leading-[1.08] text-[#1C1613]">
                 <SplitWords text={t.reviews.title} />
               </h2>
-              <div className="mt-[1.1rem] mx-auto w-[4rem] h-[2px] bg-[#9E5A36]" />
+              <div className="mt-[1.1rem] mx-auto w-[12%] h-[2px] bg-[#9E5A36]" />
 
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
@@ -2865,7 +2856,7 @@ export function App() {
                   transition: { duration: 0.2, ease: EASE_EDITORIAL },
                 }}
                 transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-                className="mt-[1.5rem] inline-flex flex-wrap items-center justify-center gap-[0.85rem] rounded-full bg-white border border-[#1C1613]/15 px-[1.35rem] py-[0.65rem] shadow-sm"
+                className="mt-[1.5rem] inline-flex flex-wrap items-center justify-center gap-[0.85rem] rounded-full bg-white border-[1px] border-[#1C1613]/15 px-[1.35rem] py-[0.65rem] shadow-sm"
               >
                 <div className="flex items-center gap-[0.2rem]">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -2888,7 +2879,7 @@ export function App() {
               </motion.div>
             </div>
 
-            <div className="mt-[3rem] grid grid-cols-1 md:grid-cols-3 gap-[1.5rem]">
+            <div className="mt-[3rem] w-[100%] grid grid-cols-1 md:grid-cols-3 gap-[1.5rem]">
               {GOOGLE_REVIEWS.map((review, index) => (
                 <motion.article
                   key={review.id}
@@ -2905,7 +2896,7 @@ export function App() {
                     boxShadow: "0 20px 40px -16px rgba(28, 22, 19, 0.24)",
                     transition: { duration: 0.22, ease: EASE_EDITORIAL },
                   }}
-                  className="p-[1.85rem] bg-white rounded-[8px] border border-[#1C1613]/10 border-t-[3px] border-t-[#9E5A36] shadow-md flex flex-col justify-between"
+                  className="w-[100%] p-[1.85rem] bg-white rounded-[8px] border-[1px] border-[#1C1613]/10 border-t-[3px] border-t-[#9E5A36] shadow-md flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -2924,7 +2915,7 @@ export function App() {
                     </p>
                   </div>
 
-                  <div className="mt-[1.75rem] pt-[1rem] border-t border-[#1C1613]/10 flex items-center gap-[0.75rem]">
+                  <div className="mt-[1.75rem] pt-[1rem] border-t-[1px] border-[#1C1613]/10 flex items-center gap-[0.75rem]">
                     <div className="w-[2.45rem] h-[2.45rem] rounded-full bg-[#1C1613] text-[#DFA978] font-serif text-[0.95rem] font-semibold flex items-center justify-center shrink-0">
                       {getAuthorInitials(review.author)}
                     </div>
@@ -2957,26 +2948,26 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 5. LOCATION (GOOGLE MAPS EMBED) ==================== */}
+        {/* ==================== 5. LOCATION (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="location"
           data-cursor-theme="dark"
-          className="scroll-mt-[4rem] w-full py-[5rem] sm:py-[6rem] bg-[#14100D] text-[#FAF7F2] border-t border-white/10"
+          className="scroll-mt-[4rem] w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] bg-[#14100D] text-[#FAF7F2] border-t-[1px] border-white/10"
         >
-          <div className="w-[92%] max-w-[82rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-[2.5rem] lg:gap-[3.5rem] items-stretch">
+          <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-[2.5rem] lg:gap-[3.5rem] items-stretch">
             {/* Info Lokasi */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-              className="lg:col-span-5 flex flex-col justify-center space-y-[1.75rem]"
+              className="lg:col-span-5 w-[100%] flex flex-col justify-center space-y-[1.75rem]"
             >
               <div>
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-[#DFA978]">
                   {t.visit.eyebrow}
                 </p>
-                <h2 className="mt-[0.5rem] font-serif text-[clamp(2rem,4vw,2.85rem)] font-semibold leading-[1.1] text-[#FAF7F2]">
+                <h2 className="mt-[0.5rem] font-serif text-[2rem] sm:text-[2.45rem] lg:text-[2.85rem] font-semibold leading-[1.1] text-[#FAF7F2]">
                   <SplitWords text={t.visit.title} />
                 </h2>
                 <p className="mt-[0.875rem] text-[0.92rem] leading-relaxed text-[#D6C8B4]/80">
@@ -2984,7 +2975,7 @@ export function App() {
                 </p>
               </div>
 
-              <div className="space-y-[1.25rem] border-t border-white/15 pt-[1.5rem]">
+              <div className="space-y-[1.25rem] border-t-[1px] border-white/15 pt-[1.5rem]">
                 <div className="flex gap-[0.875rem]">
                   <MapPin className="w-[1.1rem] h-[1.1rem] text-[#DFA978] shrink-0 mt-[0.2rem]" />
                   <div>
@@ -3000,7 +2991,7 @@ export function App() {
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.97 }}
                         onClick={handleCopyAddress}
-                        className="inline-flex items-center gap-[0.4rem] border border-white/20 px-[0.85rem] py-[0.5rem] text-[0.72rem] font-medium hover:border-[#DFA978] hover:text-[#DFA978] transition-colors"
+                        className="inline-flex items-center gap-[0.4rem] border-[1px] border-white/20 px-[0.85rem] py-[0.5rem] text-[0.72rem] font-medium hover:border-[#DFA978] hover:text-[#DFA978] transition-colors"
                       >
                         {copied ? (
                           <Check className="w-[0.8rem] h-[0.8rem] text-[#DFA978]" />
@@ -3068,7 +3059,7 @@ export function App() {
                 y: -4,
                 transition: { duration: 0.25, ease: EASE_EDITORIAL },
               }}
-              className="lg:col-span-7 min-h-[22rem] sm:min-h-[28rem] rounded-[8px] overflow-hidden border border-white/15 bg-[#1D1713] shadow-2xl"
+              className="lg:col-span-7 w-[100%] h-[65vw] sm:h-[42vw] lg:h-[100%] lg:min-h-[34vw] rounded-[8px] overflow-hidden border-[1px] border-white/15 bg-[#1D1713] shadow-2xl"
             >
               <iframe
                 title={t.visit.mapTitle}
@@ -3076,7 +3067,7 @@ export function App() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
-                className="w-full h-full min-h-[22rem] sm:min-h-[28rem] border-0"
+                className="w-[100%] h-[100%] border-[0px]"
               />
             </motion.div>
           </div>
@@ -3084,8 +3075,8 @@ export function App() {
       </main>
 
       {/* ==================== 6. FOOTER ==================== */}
-      <footer className="w-full bg-[#0F0C0A] border-t border-white/10 py-[2.5rem] text-[#D6C8B4]/75">
-        <div className="w-[92%] max-w-[82rem] mx-auto flex flex-col sm:flex-row items-center justify-between gap-[1rem] text-center sm:text-left">
+      <footer className="w-[100vw] bg-[#0F0C0A] border-t-[1px] border-white/10 py-[6vw] sm:py-[3.5vw] lg:py-[2.5vw] text-[#D6C8B4]/75">
+        <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto flex flex-col sm:flex-row items-center justify-between gap-[1rem] text-center sm:text-left">
           <div className="flex items-center gap-[0.625rem]">
             <KovaLogo className="w-[1.9rem] h-[1.9rem]" />
             <div>
