@@ -2,12 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Calendar,
@@ -78,13 +73,6 @@ interface GoogleReview {
   rating: number;
   date: LocalizedText;
   quote: LocalizedText;
-}
-
-interface CoffeeRipple {
-  id: number;
-  x: number;
-  y: number;
-  isLight: boolean;
 }
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
@@ -1591,31 +1579,8 @@ function getAuthorInitials(name: string): string {
     .join("");
 }
 
-function detectLightSurface(el: Element | null): boolean {
-  let node: Element | null = el;
-  while (node) {
-    const themed = node.getAttribute("data-cursor-theme");
-    if (themed === "light") return true;
-    if (themed === "dark") return false;
-    const bg = window.getComputedStyle(node).backgroundColor;
-    const match = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-    if (match) {
-      const alpha = match[4] !== undefined ? parseFloat(match[4]) : 1;
-      if (alpha > 0.35) {
-        const lum =
-          0.2126 * Number(match[1]) +
-          0.7152 * Number(match[2]) +
-          0.0722 * Number(match[3]);
-        return lum > 155;
-      }
-    }
-    node = node.parentElement;
-  }
-  return false;
-}
-
 // ============================================================================
-// 2. SMALL UI COMPONENTS (HERO BEAN PHOTO, SPLIT WORDS GSAP, LOGO, SAFE IMAGE, CURSOR)
+// 2. SMALL UI COMPONENTS (HERO BEAN PHOTO, SPLIT WORDS GSAP, LOGO, SAFE IMAGE)
 // ============================================================================
 
 function CoffeeBeanFloat({
@@ -1898,135 +1863,6 @@ function InstagramIcon({
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
     </svg>
-  );
-}
-
-function CoffeeBeanIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M12 2C7.4 2 4 6.5 4 12s3.4 10 8 10 8-4.5 8-10S16.6 2 12 2zm-.6 16.9c-2.2-.8-3.8-3.7-3.4-6.9.2-1.9 1.1-3.6 2.3-4.8-.6 1.7-.7 3.7 0 5.4.8 1.9 2.2 3.2 1.1 6.3zm2.3-1.4c.5-1.9.1-3.6-.7-5.3-.9-1.9-1.5-3.8-.3-6.6 2.1 1 3.5 3.7 3.2 6.7-.2 2.1-1.1 4-2.2 5.2z" />
-    </svg>
-  );
-}
-
-function CoffeeCursor() {
-  const [enabled, setEnabled] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isSuspended, setIsSuspended] = useState(false);
-  const [isInteractive, setIsInteractive] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
-  const [isLightSurface, setIsLightSurface] = useState(false);
-  const [ripples, setRipples] = useState<CoffeeRipple[]>([]);
-
-  const rawX = useMotionValue(-180);
-  const rawY = useMotionValue(-180);
-  const ringX = useSpring(rawX, { stiffness: 360, damping: 28, mass: 0.45 });
-  const ringY = useSpring(rawY, { stiffness: 360, damping: 28, mass: 0.45 });
-  const isVisibleRef = useRef(false);
-  const rippleIdRef = useRef(0);
-
-  useEffect(() => {
-    const pointerQuery = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    );
-    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () =>
-      setEnabled(pointerQuery.matches && !reducedQuery.matches);
-    sync();
-    pointerQuery.addEventListener("change", sync);
-    reducedQuery.addEventListener("change", sync);
-    return () => {
-      pointerQuery.removeEventListener("change", sync);
-      reducedQuery.removeEventListener("change", sync);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) return;
-    const handleMove = (e: PointerEvent) => {
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
-      if (!isVisibleRef.current) {
-        isVisibleRef.current = true;
-        setIsVisible(true);
-      }
-      const target = e.target instanceof Element ? e.target : null;
-      const suspended = Boolean(
-        target?.closest("input, textarea, select, [contenteditable='true']"),
-      );
-      setIsSuspended(suspended);
-      const interactive = Boolean(
-        target?.closest("a, button, [data-cursor-interactive='true']"),
-      );
-      setIsInteractive(interactive);
-      setIsLightSurface(detectLightSurface(target));
-    };
-    const handleDown = (e: PointerEvent) => {
-      setIsPressed(true);
-      const target = e.target instanceof Element ? e.target : null;
-      const id = ++rippleIdRef.current;
-      setRipples((prev) => [
-        ...prev.slice(-3),
-        { id, x: e.clientX, y: e.clientY, isLight: detectLightSurface(target) },
-      ]);
-      window.setTimeout(() => {
-        setRipples((prev) => prev.filter((r) => r.id !== id));
-      }, 650);
-    };
-    const handleUp = () => setIsPressed(false);
-    const handleLeave = () => {
-      isVisibleRef.current = false;
-      setIsVisible(false);
-    };
-
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    window.addEventListener("pointerdown", handleDown, { passive: true });
-    window.addEventListener("pointerup", handleUp, { passive: true });
-    document.addEventListener("mouseleave", handleLeave);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerdown", handleDown);
-      window.removeEventListener("pointerup", handleUp);
-      document.removeEventListener("mouseleave", handleLeave);
-    };
-  }, [enabled, rawX, rawY]);
-
-  if (!enabled) return null;
-
-  return (
-    <div className="pointer-events-none fixed inset-0 z-[120] overflow-hidden">
-      <AnimatePresence>
-        {ripples.map((r) => (
-          <motion.span
-            key={r.id}
-            initial={{ opacity: 0.45, scale: 0.25 }}
-            animate={{ opacity: 0, scale: 2.3 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
-            style={{ left: r.x, top: r.y }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 w-[2.5rem] h-[2.5rem] rounded-full border-[1px] ${
-              r.isLight ? "border-[#9E5A36]" : "border-[#DFA978]"
-            }`}
-          />
-        ))}
-      </AnimatePresence>
-
-      <motion.div
-        style={{ x: ringX, y: ringY }}
-        animate={{
-          opacity: isVisible && !isSuspended ? 1 : 0,
-          scale: isPressed ? 0.85 : isInteractive ? 1.3 : 1,
-        }}
-        transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-        className={`absolute -top-[1.15rem] -left-[1.15rem] w-[2.3rem] h-[2.3rem] rounded-full border-[1px] flex items-center justify-center shadow-sm backdrop-blur-[1px] ${
-          isLightSurface
-            ? "border-[#1C1613]/40 bg-[#FAF7F2]/75 text-[#6F3E24]"
-            : "border-[#DFA978]/60 bg-[#120E0B]/60 text-[#DFA978]"
-        }`}
-      >
-        <CoffeeBeanIcon className="w-[0.75rem] h-[0.75rem]" />
-      </motion.div>
-    </div>
   );
 }
 
@@ -2402,8 +2238,6 @@ export function App() {
 
   return (
     <div className="min-h-screen w-[100vw] overflow-x-clip bg-[#14100D] text-[#FAF7F2] font-sans selection:bg-[#DFA978] selection:text-[#120E0B]">
-      <CoffeeCursor />
-
       {/* ==================== TOP NAVBAR ==================== */}
       <header
         className={`fixed top-0 left-0 right-0 w-[100vw] z-50 transition-all duration-300 ${
@@ -2488,7 +2322,6 @@ export function App() {
         {/* ==================== 1. HERO (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="home"
-          data-cursor-theme="dark"
           className="relative w-[100vw] min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#120A04]"
         >
           {/* Radial Studio Spotlight Cokelat-Amber dengan overscan untuk parallax */}
@@ -2575,11 +2408,7 @@ export function App() {
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.65,
-                delay: 0.4,
-                ease: EASE_EDITORIAL,
-              }}
+              transition={{ duration: 0.65, delay: 0.4, ease: EASE_EDITORIAL }}
               className="w-[100%] sm:w-[44%] lg:w-[29%] flex flex-col items-start gap-[1.25rem]"
             >
               <KovaStampBadge className="hidden lg:block w-[42%] max-w-[8.25rem] h-auto ml-[12%] -rotate-6 opacity-95" />
@@ -2612,11 +2441,7 @@ export function App() {
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.65,
-                delay: 0.48,
-                ease: EASE_EDITORIAL,
-              }}
+              transition={{ duration: 0.65, delay: 0.48, ease: EASE_EDITORIAL }}
               className="w-[100%] sm:w-[44%] lg:w-[26%] flex flex-col items-start sm:items-end lg:items-start text-left sm:text-right lg:text-left"
             >
               <p className="text-[0.82rem] sm:text-[0.875rem] leading-[1.6] text-[#EAE1D3]/85">
@@ -2637,10 +2462,122 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 2. HIGHLIGHTS (FULL-SCREEN SECTION: vw) ==================== */}
+        {/* ==================== 2. GOOGLE REVIEW (FULL-SCREEN SECTION: vw) ==================== */}
+        <section
+          id="reviews"
+          className="scroll-mt-[4rem] w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] bg-[#F6F1E9] text-[#1C1613]"
+        >
+          <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto">
+            <div className="text-center w-[100%] sm:w-[70%] lg:w-[50%] mx-auto">
+              <h2 className="font-serif text-[2.35rem] sm:text-[2.95rem] lg:text-[3.5rem] font-semibold leading-[1.08] text-[#1C1613]">
+                <SplitWords text={t.reviews.title} />
+              </h2>
+              <div className="mt-[1.1rem] mx-auto w-[12%] h-[2px] bg-[#9E5A36]" />
+
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: "some" }}
+                whileHover={{
+                  y: -2,
+                  transition: { duration: 0.2, ease: EASE_EDITORIAL },
+                }}
+                transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+                className="mt-[1.5rem] inline-flex flex-wrap items-center justify-center gap-[0.85rem] rounded-full bg-white border-[1px] border-[#1C1613]/15 px-[1.35rem] py-[0.65rem] shadow-sm"
+              >
+                <div className="flex items-center gap-[0.2rem]">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-[1rem] h-[1rem] ${
+                        i < 4
+                          ? "fill-[#C68B59] text-[#C68B59]"
+                          : "fill-[#C68B59]/25 text-[#C68B59]"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="font-serif text-[1.4rem] font-semibold leading-none text-[#1C1613]">
+                  {lang === "id" ? KOVA_INFO.rating : KOVA_INFO.ratingEn} / 5
+                </span>
+                <span className="text-[0.78rem] text-[#1C1613]/65">
+                  ({KOVA_INFO.reviewCount} {t.reviews.reviewsUnit})
+                </span>
+              </motion.div>
+            </div>
+
+            <div className="mt-[3rem] w-[100%] grid grid-cols-1 md:grid-cols-3 gap-[1.5rem]">
+              {GOOGLE_REVIEWS.map((review, index) => (
+                <motion.article
+                  key={review.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{
+                    duration: 0.52,
+                    delay: index * 0.08,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  whileHover={{
+                    y: -7,
+                    boxShadow: "0 20px 40px -16px rgba(28, 22, 19, 0.24)",
+                    transition: { duration: 0.22, ease: EASE_EDITORIAL },
+                  }}
+                  className="w-[100%] p-[1.85rem] bg-white rounded-[8px] border-[1px] border-[#1C1613]/10 border-t-[3px] border-t-[#9E5A36] shadow-md flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-[0.2rem]">
+                        {Array.from({ length: review.rating }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className="w-[0.95rem] h-[0.95rem] fill-[#C68B59] text-[#C68B59]"
+                          />
+                        ))}
+                      </div>
+                      <Quote className="w-[1.35rem] h-[1.35rem] text-[#9E5A36]/30" />
+                    </div>
+                    <p className="mt-[1.25rem] text-[0.95rem] leading-[1.72] text-[#1C1613]/85">
+                      “{review.quote[lang]}”
+                    </p>
+                  </div>
+
+                  <div className="mt-[1.75rem] pt-[1rem] border-t-[1px] border-[#1C1613]/10 flex items-center gap-[0.75rem]">
+                    <div className="w-[2.45rem] h-[2.45rem] rounded-full bg-[#1C1613] text-[#DFA978] font-serif text-[0.95rem] font-semibold flex items-center justify-center shrink-0">
+                      {getAuthorInitials(review.author)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[0.9rem] text-[#1C1613] truncate">
+                        {review.author}
+                      </p>
+                      <p className="text-[0.72rem] text-[#1C1613]/60">
+                        {review.meta[lang]} • {review.date[lang]}
+                      </p>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+
+            <div className="mt-[2.5rem] text-center">
+              <motion.a
+                href={KOVA_INFO.googleMapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-[0.5rem] rounded-[4px] bg-[#1C1613] hover:bg-[#9E5A36] text-[#FAF7F2] px-[1.5rem] py-[0.8rem] text-[0.75rem] font-semibold uppercase tracking-[0.15em] transition-colors shadow-sm"
+              >
+                <span>{t.reviews.openMaps}</span>
+                <ExternalLink className="w-[0.85rem] h-[0.85rem]" />
+              </motion.a>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================== 3. HIGHLIGHTS (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="highlights"
-          data-cursor-theme={isEvening ? "dark" : "light"}
           className={`relative scroll-mt-[4rem] overflow-hidden w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] ${
             baseMood === "evening" ? "bg-[#17120E]" : "bg-[#FAF7F2]"
           } ${isEvening ? "text-[#F6F1E9]" : "text-[#1C1613]"}`}
@@ -2654,10 +2591,7 @@ export function App() {
                 : { clipPath: "circle(0px at 50% 50%)" }
             }
             animate={{ clipPath: "circle(150% at 50% 50%)" }}
-            transition={{
-              duration: 1.25,
-              ease: [0.35, 0, 0.2, 1],
-            }}
+            transition={{ duration: 1.25, ease: [0.35, 0, 0.2, 1] }}
             onAnimationComplete={() => setBaseMood(lightingMood)}
             className={`pointer-events-none absolute inset-0 z-0 will-change-[clip-path] ${
               isEvening ? "bg-[#17120E]" : "bg-[#FAF7F2]"
@@ -2870,10 +2804,9 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 3. MENU (FULL-SCREEN SECTION: vw, LAYOUT: %) ==================== */}
+        {/* ==================== 4. MENU (FULL-SCREEN SECTION: vw, LAYOUT: %) ==================== */}
         <section
           id="menu"
-          data-cursor-theme="dark"
           className="relative scroll-mt-[4rem] w-[100vw] bg-[#1C1815] text-[#FAF7F2] border-t-[1px] border-white/10"
         >
           <div className="w-[100%] flex flex-col lg:flex-row">
@@ -2937,8 +2870,8 @@ export function App() {
               </div>
             </aside>
 
-            {/* AREA KONTEN MENU */}
-            <div className="relative w-[100%] lg:w-[76%] xl:w-[81%] overflow-hidden">
+            {/* AREA KONTEN MENU (overflow-clip agar sticky preview tetap jalan) */}
+            <div className="relative w-[100%] lg:w-[76%] xl:w-[81%] overflow-clip">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -3096,124 +3029,9 @@ export function App() {
           </div>
         </section>
 
-        {/* ==================== 4. GOOGLE REVIEW (FULL-SCREEN SECTION: vw) ==================== */}
-        <section
-          id="reviews"
-          data-cursor-theme="light"
-          className="scroll-mt-[4rem] w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] bg-[#F6F1E9] text-[#1C1613]"
-        >
-          <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto">
-            <div className="text-center w-[100%] sm:w-[70%] lg:w-[50%] mx-auto">
-              <h2 className="font-serif text-[2.35rem] sm:text-[2.95rem] lg:text-[3.5rem] font-semibold leading-[1.08] text-[#1C1613]">
-                <SplitWords text={t.reviews.title} />
-              </h2>
-              <div className="mt-[1.1rem] mx-auto w-[12%] h-[2px] bg-[#9E5A36]" />
-
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                whileHover={{
-                  y: -2,
-                  transition: { duration: 0.2, ease: EASE_EDITORIAL },
-                }}
-                transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-                className="mt-[1.5rem] inline-flex flex-wrap items-center justify-center gap-[0.85rem] rounded-full bg-white border-[1px] border-[#1C1613]/15 px-[1.35rem] py-[0.65rem] shadow-sm"
-              >
-                <div className="flex items-center gap-[0.2rem]">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-[1rem] h-[1rem] ${
-                        i < 4
-                          ? "fill-[#C68B59] text-[#C68B59]"
-                          : "fill-[#C68B59]/25 text-[#C68B59]"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="font-serif text-[1.4rem] font-semibold leading-none text-[#1C1613]">
-                  {lang === "id" ? KOVA_INFO.rating : KOVA_INFO.ratingEn} / 5
-                </span>
-                <span className="text-[0.78rem] text-[#1C1613]/65">
-                  ({KOVA_INFO.reviewCount} {t.reviews.reviewsUnit})
-                </span>
-              </motion.div>
-            </div>
-
-            <div className="mt-[3rem] w-[100%] grid grid-cols-1 md:grid-cols-3 gap-[1.5rem]">
-              {GOOGLE_REVIEWS.map((review, index) => (
-                <motion.article
-                  key={review.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{
-                    duration: 0.52,
-                    delay: index * 0.08,
-                    ease: EASE_EDITORIAL,
-                  }}
-                  whileHover={{
-                    y: -7,
-                    boxShadow: "0 20px 40px -16px rgba(28, 22, 19, 0.24)",
-                    transition: { duration: 0.22, ease: EASE_EDITORIAL },
-                  }}
-                  className="w-[100%] p-[1.85rem] bg-white rounded-[8px] border-[1px] border-[#1C1613]/10 border-t-[3px] border-t-[#9E5A36] shadow-md flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-[0.2rem]">
-                        {Array.from({ length: review.rating }).map((_, idx) => (
-                          <Star
-                            key={idx}
-                            className="w-[0.95rem] h-[0.95rem] fill-[#C68B59] text-[#C68B59]"
-                          />
-                        ))}
-                      </div>
-                      <Quote className="w-[1.35rem] h-[1.35rem] text-[#9E5A36]/30" />
-                    </div>
-                    <p className="mt-[1.25rem] text-[0.95rem] leading-[1.72] text-[#1C1613]/85">
-                      “{review.quote[lang]}”
-                    </p>
-                  </div>
-
-                  <div className="mt-[1.75rem] pt-[1rem] border-t-[1px] border-[#1C1613]/10 flex items-center gap-[0.75rem]">
-                    <div className="w-[2.45rem] h-[2.45rem] rounded-full bg-[#1C1613] text-[#DFA978] font-serif text-[0.95rem] font-semibold flex items-center justify-center shrink-0">
-                      {getAuthorInitials(review.author)}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-[0.9rem] text-[#1C1613] truncate">
-                        {review.author}
-                      </p>
-                      <p className="text-[0.72rem] text-[#1C1613]/60">
-                        {review.meta[lang]} • {review.date[lang]}
-                      </p>
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-
-            <div className="mt-[2.5rem] text-center">
-              <motion.a
-                href={KOVA_INFO.googleMapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center gap-[0.5rem] rounded-[4px] bg-[#1C1613] hover:bg-[#9E5A36] text-[#FAF7F2] px-[1.5rem] py-[0.8rem] text-[0.75rem] font-semibold uppercase tracking-[0.15em] transition-colors shadow-sm"
-              >
-                <span>{t.reviews.openMaps}</span>
-                <ExternalLink className="w-[0.85rem] h-[0.85rem]" />
-              </motion.a>
-            </div>
-          </div>
-        </section>
-
         {/* ==================== 5. LOCATION (FULL-SCREEN SECTION: vw) ==================== */}
         <section
           id="location"
-          data-cursor-theme="dark"
           className="scroll-mt-[4rem] w-[100vw] py-[12vw] sm:py-[7vw] lg:py-[5.5vw] bg-[#14100D] text-[#FAF7F2] border-t-[1px] border-white/10"
         >
           <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-[2.5rem] lg:gap-[3.5rem] items-stretch">
