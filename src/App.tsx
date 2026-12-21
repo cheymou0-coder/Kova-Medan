@@ -93,6 +93,19 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 const MENU_SLIDE_DURATION_SEC = 0.8;
 const MENU_SLIDE_COOLDOWN_MS = 1000;
 
+// Fallback otomatis antara hero-coffee.png dan hero-coffe.png di folder public/
+const HERO_COFFEE_CANDIDATES = [
+  "/hero-coffee.png",
+  "/hero-coffe.png",
+] as const;
+
+// Kandidat file gambar biji kopi asli di folder public/ (fallback ke SVG bila belum tersedia)
+const COFFEE_BEAN_CANDIDATES = [
+  "/coffee-bean.png",
+  "/coffee-bean.webp",
+  "/biji-kopi.png",
+] as const;
+
 const pexels = (id: string, width = 1200) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
 
@@ -100,9 +113,6 @@ const unsplash = (id: string, width = 1000) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=85`;
 
 const UNSPLASH_FALLBACK = unsplash("1514432324607-a09d9b4aefdd", 1600);
-
-const HERO_IMAGE = pexels("30294323", 1800);
-const HERO_FALLBACK_IMAGE = UNSPLASH_FALLBACK;
 
 // Pool stok lama (Pexels) + tambahan variasi baru (Unsplash)
 const STOCK_PHOTOS = {
@@ -370,8 +380,11 @@ const UI_COPY = {
       igBtn: "Instagram",
     },
     hero: {
-      titleLine1: "Your Everyday",
-      titleLine2: "Coffee, 24 Jam.",
+      titleLine1: "KOPI HARIAN",
+      titleLine2: "KOVA 24 JAM",
+      hoursLabel: "Jam Buka",
+      hoursValue: "24 Jam Setiap Hari",
+      locationLabel: "Lokasi",
       desc: "Tempat ngopi, nugas, dan nongkrong di Jl. Karya yang buka nonstop 24 jam. Tersedia ruang AC, area lantai 2 & lantai 3, serta smoking area.",
       ctaMenu: "Lihat Menu",
       ctaVisit: "Lihat Lokasi",
@@ -422,8 +435,11 @@ const UI_COPY = {
       igBtn: "Instagram",
     },
     hero: {
-      titleLine1: "Your Everyday",
-      titleLine2: "Coffee, 24 Hours.",
+      titleLine1: "YOUR EVERYDAY",
+      titleLine2: "KOVA COFFEE",
+      hoursLabel: "Opening Hours",
+      hoursValue: "Open 24 Hours",
+      locationLabel: "Location",
       desc: "Your nonstop 24-hour spot on Jl. Karya for coffee, studying, and hangouts. Air-conditioned rooms, 2nd & 3rd floor seating, and smoking area available.",
       ctaMenu: "Explore Menu",
       ctaVisit: "Find Location",
@@ -1599,8 +1615,183 @@ function detectLightSurface(el: Element | null): boolean {
 }
 
 // ============================================================================
-// 2. SMALL UI COMPONENTS (SPLIT WORDS GSAP, LOGO, SAFE IMAGE, CURSOR)
+// 2. SMALL UI COMPONENTS (HERO BEAN PHOTO, SPLIT WORDS GSAP, LOGO, SAFE IMAGE, CURSOR)
 // ============================================================================
+
+function CoffeeBeanFloat({
+  id,
+  className = "",
+}: {
+  id: string;
+  className?: string;
+}) {
+  const [imgIdx, setImgIdx] = useState(0);
+
+  if (imgIdx < COFFEE_BEAN_CANDIDATES.length) {
+    return (
+      <img
+        src={COFFEE_BEAN_CANDIDATES[imgIdx]}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        onError={() => setImgIdx((prev) => prev + 1)}
+        className={`${className} object-contain select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.68)]`}
+      />
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 120 84"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={`bean-grad-${id}`} cx="35%" cy="28%" r="70%">
+          <stop offset="0%" stopColor="#6D4325" />
+          <stop offset="48%" stopColor="#3B2110" />
+          <stop offset="100%" stopColor="#140A04" />
+        </radialGradient>
+        <filter
+          id={`bean-shadow-${id}`}
+          x="-25%"
+          y="-25%"
+          width="150%"
+          height="150%"
+        >
+          <feDropShadow
+            dx="0"
+            dy="12"
+            stdDeviation="10"
+            floodColor="#000000"
+            floodOpacity="0.6"
+          />
+        </filter>
+      </defs>
+      <g filter={`url(#bean-shadow-${id})`}>
+        <ellipse
+          cx="60"
+          cy="42"
+          rx="44"
+          ry="31"
+          fill={`url(#bean-grad-${id})`}
+        />
+        <path
+          d="M22 40C38 28 52 54 68 41C79 32 88 38 98 44"
+          stroke="#120803"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M25 38C40 27 52 51 67 39C77 31 86 36 95 42"
+          stroke="#8D5A36"
+          strokeOpacity="0.45"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <ellipse
+          cx="44"
+          cy="26"
+          rx="14"
+          ry="5"
+          fill="#A97449"
+          fillOpacity="0.22"
+          transform="rotate(-12 44 26)"
+        />
+      </g>
+    </svg>
+  );
+}
+
+function KovaStampBadge({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 180 180"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="KOVA Coffee Shop Medan Barat"
+    >
+      <defs>
+        <path id="kovaStampTop" d="M 28,90 A 62,62 0 0,1 152,90" />
+        <path id="kovaStampBottom" d="M 20,90 A 70,70 0 0,0 160,90" />
+      </defs>
+      <circle
+        cx="90"
+        cy="90"
+        r="84"
+        stroke="#FAF7F2"
+        strokeOpacity="0.78"
+        strokeWidth="2"
+        strokeDasharray="4 4"
+      />
+      <circle
+        cx="90"
+        cy="90"
+        r="49"
+        stroke="#FAF7F2"
+        strokeOpacity="0.78"
+        strokeWidth="1.5"
+      />
+      <text
+        fill="#FAF7F2"
+        fillOpacity="0.92"
+        fontSize="11"
+        fontWeight="700"
+        letterSpacing="2.8"
+      >
+        <textPath href="#kovaStampTop" startOffset="50%" textAnchor="middle">
+          • KOVA COFFEE SHOP •
+        </textPath>
+      </text>
+      <text
+        fill="#FAF7F2"
+        fillOpacity="0.82"
+        fontSize="10"
+        fontWeight="600"
+        letterSpacing="2.2"
+      >
+        <textPath href="#kovaStampBottom" startOffset="50%" textAnchor="middle">
+          MEDAN BARAT • 24 HOURS
+        </textPath>
+      </text>
+      <g transform="translate(65, 62)">
+        <ellipse
+          cx="18"
+          cy="24"
+          rx="12"
+          ry="17"
+          transform="rotate(-18 18 24)"
+          fill="#FAF7F2"
+        />
+        <path
+          d="M15 9C16 18 14 28 21 38"
+          stroke="#1C0E05"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        <ellipse
+          cx="35"
+          cy="30"
+          rx="11"
+          ry="15"
+          transform="rotate(22 35 30)"
+          fill="#FAF7F2"
+          fillOpacity="0.92"
+        />
+        <path
+          d="M37 16C34 25 36 33 31 43"
+          stroke="#1C0E05"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+}
 
 function SplitWords({
   text,
@@ -1962,6 +2153,7 @@ function SafeImage({
 export function App() {
   const [lang, setLang] = useState<Lang>("id");
   const [scrolled, setScrolled] = useState(false);
+  const [heroCoffeeIdx, setHeroCoffeeIdx] = useState(0);
 
   // Day / Night Highlights state + radial expanding background circle state
   const [selectedPillarId, setSelectedPillarId] = useState<string>(
@@ -2216,53 +2408,55 @@ export function App() {
       <header
         className={`fixed top-0 left-0 right-0 w-[100vw] z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-[#120E0B] border-b-[1px] border-white/15 shadow-lg py-[0.75rem]"
-            : "bg-[#120E0B]/85 backdrop-blur-sm border-b-[1px] border-white/10 py-[1rem]"
+            ? "bg-[#120A04]/95 backdrop-blur-md border-b-[1px] border-white/15 shadow-lg py-[0.75rem]"
+            : "bg-transparent border-b-[1px] border-transparent py-[1.25rem]"
         }`}
       >
-        <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto flex items-center justify-between gap-[1rem]">
+        <div className="w-[92%] md:w-[90%] lg:w-[88%] mx-auto flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-[0.75rem] lg:gap-[1.25rem]">
+          {/* Kiri: Logo & Wordmark KOVA */}
           <button
             type="button"
             onClick={() => scrollToTarget("#home")}
-            className="flex items-center gap-[0.625rem] shrink-0"
+            className="flex items-center justify-start gap-[0.6rem] shrink-0 lg:justify-self-start"
           >
-            <KovaLogo className="w-[2.1rem] h-[2.1rem]" />
-            <span className="font-serif text-[1.4rem] font-semibold tracking-[0.06em] text-[#FAF7F2]">
+            <KovaLogo className="w-[2.15rem] h-[2.15rem]" />
+            <span className="font-['Bebas_Neue',Impact,sans-serif] text-[1.6rem] lg:text-[1.8rem] tracking-[0.14em] text-[#FAF7F2] leading-none pt-[0.1rem]">
               KOVA
             </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-[1.75rem] lg:gap-[2.25rem]">
+          {/* Tengah: Link Navigasi */}
+          <nav className="hidden md:flex items-center justify-center gap-[1.15rem] lg:gap-[2rem] xl:gap-[2.5rem] lg:justify-self-center">
             {(
               [
                 ["#home", t.nav.home],
                 ["#highlights", t.nav.highlights],
                 ["#menu", t.nav.menu],
                 ["#reviews", t.nav.reviews],
-                ["#location", t.nav.location],
               ] as [string, string][]
             ).map(([href, label]) => (
               <button
                 key={href}
                 type="button"
                 onClick={() => scrollToTarget(href)}
-                className="text-[0.75rem] font-medium uppercase tracking-[0.16em] text-[#EAE1D3] hover:text-[#DFA978] transition-colors"
+                className="text-[0.8125rem] lg:text-[0.9375rem] font-medium tracking-[0.04em] text-[#EAE1D3]/95 hover:text-[#DFA978] transition-colors whitespace-nowrap"
               >
                 {label}
               </button>
             ))}
           </nav>
 
-          <div className="flex items-center gap-[0.625rem]">
-            <div className="inline-flex rounded-[2px] border-[1px] border-white/20 bg-[#1C1613] p-[0.15rem]">
+          {/* Kanan: Switcher Bahasa + Tombol Lokasi & Menu */}
+          <div className="flex items-center justify-end gap-[0.45rem] lg:gap-[0.65rem] shrink-0 lg:justify-self-end">
+            <div className="inline-flex rounded-[2px] border-[1px] border-white/20 bg-[#1B1007]/80 p-[0.15rem]">
               {(["id", "en"] as Lang[]).map((code) => (
                 <button
                   key={code}
                   type="button"
                   onClick={() => setLang(code)}
-                  className={`px-[0.5rem] py-[0.25rem] text-[0.6875rem] font-semibold uppercase tracking-wider transition-colors ${
+                  className={`px-[0.45rem] py-[0.2rem] text-[0.6875rem] font-semibold uppercase tracking-wider transition-colors ${
                     lang === code
-                      ? "bg-[#FAF7F2] text-[#120E0B]"
+                      ? "bg-[#FAF7F2] text-[#120A04]"
                       : "text-[#D6C8B4]/80 hover:text-[#FAF7F2]"
                   }`}
                 >
@@ -2271,15 +2465,21 @@ export function App() {
               ))}
             </div>
 
-            <a
-              href={KOVA_INFO.socials.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-[0.4rem] border-[1px] border-white/25 px-[0.875rem] py-[0.45rem] text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-[#FAF7F2] hover:border-[#DFA978] hover:text-[#DFA978] transition-colors"
+            <button
+              type="button"
+              onClick={() => scrollToTarget("#location")}
+              className="hidden sm:inline-flex items-center justify-center bg-[#FAF7F2] hover:bg-[#EADBC7] text-[#120A04] px-[0.8rem] lg:px-[1rem] py-[0.48rem] rounded-[2px] text-[0.75rem] lg:text-[0.8125rem] font-semibold tracking-[0.03em] transition-colors whitespace-nowrap"
             >
-              <InstagramIcon className="w-[0.85rem] h-[0.85rem]" />
-              <span>{t.nav.igBtn}</span>
-            </a>
+              {t.nav.location}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToTarget("#menu")}
+              className="inline-flex items-center justify-center bg-[#C96B1E] hover:bg-[#DD7B29] text-[#FAF7F2] px-[0.9rem] lg:px-[1.1rem] py-[0.48rem] rounded-[2px] text-[0.75rem] lg:text-[0.8125rem] font-semibold tracking-[0.03em] transition-colors whitespace-nowrap"
+            >
+              {t.hero.ctaMenu}
+            </button>
           </div>
         </div>
       </header>
@@ -2289,89 +2489,151 @@ export function App() {
         <section
           id="home"
           data-cursor-theme="dark"
-          className="relative w-[100vw] min-h-[100svh] flex items-center overflow-hidden bg-[#120E0B]"
+          className="relative w-[100vw] min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#120A04]"
         >
+          {/* Radial Studio Spotlight Cokelat-Amber dengan overscan untuk parallax */}
           <div
             ref={heroBgRef}
-            className="pointer-events-none absolute -top-[8%] left-0 right-0 -bottom-[8%] z-0"
-          >
-            <SafeImage
-              src={HERO_IMAGE}
-              fallbackSrc={HERO_FALLBACK_IMAGE}
-              alt="Suasana interior modern KOVA Coffee Shop"
-              loading="eager"
-              className="w-[100%] h-[100%] object-cover object-center opacity-70 scale-105"
-            />
-          </div>
-
-          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1]"
+            className="pointer-events-none absolute -top-[15%] left-0 right-0 -bottom-[15%] z-0"
             style={{
               background:
-                "linear-gradient(to right, rgba(18,14,11,0.92) 0%, rgba(18,14,11,0.72) 50%, rgba(18,14,11,0.35) 100%)",
+                "radial-gradient(circle at 50% 58%, #8C4A13 0%, #4E2608 32%, #210F05 64%, #0E0703 100%)",
             }}
           />
+
+          {/* Biji Kopi Asli Melayang Kiri Atas, Kanan Atas, Kanan Bawah */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, -10, 0], rotate: [-32, -24, -32] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+            className="pointer-events-none hidden sm:block absolute top-[21%] left-[6%] lg:left-[8%] w-[10%] lg:w-[8.5%] max-w-[7rem] z-[3]"
+          >
+            <CoffeeBeanFloat id="tl" className="w-[100%] h-auto" />
+          </motion.div>
+
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, 12, 0], rotate: [24, 32, 24] }}
+            transition={{ duration: 7.2, repeat: Infinity, ease: "easeInOut" }}
+            className="pointer-events-none hidden sm:block absolute top-[17%] right-[6%] lg:right-[9%] w-[9%] lg:w-[7.5%] max-w-[6.2rem] z-[3]"
+          >
+            <CoffeeBeanFloat id="tr" className="w-[100%] h-auto" />
+          </motion.div>
+
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, -9, 0], rotate: [-16, -8, -16] }}
+            transition={{ duration: 5.8, repeat: Infinity, ease: "easeInOut" }}
+            className="pointer-events-none hidden md:block absolute bottom-[34%] right-[11%] lg:right-[14%] w-[10%] lg:w-[8.2%] max-w-[6.8rem] z-[4]"
+          >
+            <CoffeeBeanFloat id="br" className="w-[100%] h-auto" />
+          </motion.div>
+
+          {/* Judul Condensed Raksasa di Tengah (Di belakang Gelas Kopi) */}
+          <div className="relative z-[2] w-[92%] md:w-[90%] lg:w-[88%] mx-auto pt-[22vw] sm:pt-[13vw] lg:pt-[7vw] text-center select-none">
+            <h1 className="font-['Bebas_Neue',Impact,sans-serif] uppercase text-[#FAF7F2] text-[3.85rem] sm:text-[6.25rem] md:text-[7.5rem] lg:text-[9.25rem] xl:text-[10.5rem] leading-[0.86] tracking-[0.01em] drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+              <span className="block">
+                <SplitWords text={t.hero.titleLine1} immediate />
+              </span>
+              <span className="block">
+                <SplitWords text={t.hero.titleLine2} immediate delay={0.18} />
+              </span>
+            </h1>
+          </div>
+
+          {/* Gelas Kopi Utama (Center terkunci oleh wrapper luar, tampilan lebih besar & close-up) */}
+          <div className="pointer-events-none relative lg:absolute lg:inset-x-0 lg:-bottom-[12svh] xl:-bottom-[13svh] z-[5] -mt-[10vw] sm:-mt-[8vw] lg:mt-0 flex items-end justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.25, ease: EASE_EDITORIAL }}
+              className="w-[82%] sm:w-[56%] lg:w-[44%] xl:w-[42%] h-[60svh] sm:h-[68svh] lg:h-[74svh] xl:h-[77svh] flex items-end justify-center origin-bottom"
+            >
+              {heroCoffeeIdx < HERO_COFFEE_CANDIDATES.length && (
+                <img
+                  src={HERO_COFFEE_CANDIDATES[heroCoffeeIdx]}
+                  alt="Es Kopi Karamel KOVA Coffee Shop"
+                  loading="eager"
+                  decoding="async"
+                  onError={() => setHeroCoffeeIdx((prev) => prev + 1)}
+                  className="w-[100%] h-[100%] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.72)]"
+                />
+              )}
+            </motion.div>
+          </div>
+
+          {/* Gradient gelap tipis di bagian bawah agar teks sudut selalu terbaca jelas */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[14vw] sm:h-[10vw] z-[1] bg-gradient-to-t from-[#120E0B] to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[18vw] lg:h-[11vw] z-[6] bg-gradient-to-t from-[#0E0703]/90 via-[#0E0703]/45 to-transparent"
           />
 
-          <div className="relative z-10 w-[92%] md:w-[90%] lg:w-[88%] mx-auto pt-[18vw] sm:pt-[11vw] lg:pt-[7vw] pb-[10vw] sm:pb-[6vw] lg:pb-[4vw]">
-            <div className="w-[100%] md:w-[75%] lg:w-[58%]">
-              <h1 className="font-serif text-[2.85rem] sm:text-[4.15rem] lg:text-[5.15rem] font-semibold leading-[1.03] tracking-[-0.015em] text-[#FAF7F2]">
-                <span className="block">
-                  <SplitWords text={t.hero.titleLine1} immediate />
-                </span>
-                <span className="block italic font-normal text-[#F1E6D6]">
-                  <SplitWords text={t.hero.titleLine2} immediate delay={0.18} />
-                </span>
-              </h1>
+          {/* Konten Sudut Bawah: Stempel + Info (Kiri) & Deskripsi + Tombol CTA (Kanan) */}
+          <div className="relative lg:absolute lg:bottom-[3.2vw] lg:left-0 lg:right-0 z-[7] w-[92%] md:w-[90%] lg:w-[88%] mx-auto pb-[8vw] sm:pb-[5vw] lg:pb-0 -mt-[4vw] lg:mt-0 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-[1.75rem]">
+            {/* Kiri Bawah */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.4,
+                ease: EASE_EDITORIAL,
+              }}
+              className="w-[100%] sm:w-[44%] lg:w-[29%] flex flex-col items-start gap-[1.25rem]"
+            >
+              <KovaStampBadge className="hidden lg:block w-[42%] max-w-[8.25rem] h-auto ml-[12%] -rotate-6 opacity-95" />
 
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.6,
-                  delay: 0.35,
-                  ease: EASE_EDITORIAL,
-                }}
-                className="mt-[1.5rem] w-[100%] sm:w-[85%] lg:w-[82%] text-[0.9375rem] sm:text-[1.05rem] leading-[1.7] text-[#EAE1D3]/85"
-              >
-                {t.hero.desc}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.6,
-                  delay: 0.45,
-                  ease: EASE_EDITORIAL,
-                }}
-                className="mt-[2.25rem] flex flex-wrap items-center gap-[0.875rem]"
-              >
-                <motion.button
+              <div className="flex items-center gap-[1rem] sm:gap-[1.25rem]">
+                <div className="pr-[1rem] sm:pr-[1.25rem] border-r-[1px] border-white/25">
+                  <p className="text-[0.6875rem] text-[#D6C8B4]/75 tracking-[0.04em]">
+                    {t.hero.hoursLabel}
+                  </p>
+                  <p className="mt-[0.15rem] text-[0.875rem] font-semibold text-[#FAF7F2]">
+                    {t.hero.hoursValue}
+                  </p>
+                </div>
+                <button
                   type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => scrollToTarget("#menu")}
-                  className="inline-flex items-center gap-[0.6rem] bg-[#9E5A36] hover:bg-[#B46B43] text-[#FAF7F2] px-[1.5rem] py-[0.9rem] text-[0.75rem] font-semibold uppercase tracking-[0.16em] transition-colors"
-                >
-                  <span>{t.hero.ctaMenu}</span>
-                  <ArrowRight className="w-[0.9rem] h-[0.9rem]" />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
                   onClick={() => scrollToTarget("#location")}
-                  className="inline-flex items-center justify-center bg-[#FAF7F2] hover:bg-[#EADBC7] text-[#120E0B] px-[1.5rem] py-[0.9rem] text-[0.75rem] font-semibold uppercase tracking-[0.16em] transition-colors"
+                  className="text-left group"
                 >
-                  {t.hero.ctaVisit}
-                </motion.button>
-              </motion.div>
-            </div>
+                  <p className="text-[0.6875rem] text-[#D6C8B4]/75 tracking-[0.04em]">
+                    {t.hero.locationLabel}
+                  </p>
+                  <p className="mt-[0.15rem] text-[0.875rem] font-semibold text-[#FAF7F2] group-hover:text-[#DFA978] transition-colors">
+                    {KOVA_INFO.shortAddress}
+                  </p>
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Kanan Bawah */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.48,
+                ease: EASE_EDITORIAL,
+              }}
+              className="w-[100%] sm:w-[44%] lg:w-[26%] flex flex-col items-start sm:items-end lg:items-start text-left sm:text-right lg:text-left"
+            >
+              <p className="text-[0.82rem] sm:text-[0.875rem] leading-[1.6] text-[#EAE1D3]/85">
+                {t.hero.desc}
+              </p>
+
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => scrollToTarget("#menu")}
+                className="mt-[1.1rem] inline-flex items-center gap-[0.6rem] bg-[#C96B1E] hover:bg-[#DD7B29] text-[#FAF7F2] px-[1.35rem] py-[0.75rem] rounded-[2px] text-[0.75rem] font-semibold tracking-[0.06em] uppercase transition-colors shadow-lg"
+              >
+                <span>{t.hero.ctaMenu}</span>
+                <ArrowRight className="w-[0.9rem] h-[0.9rem]" />
+              </motion.button>
+            </motion.div>
           </div>
         </section>
 
@@ -3086,7 +3348,19 @@ export function App() {
               <p className="text-[0.72rem]">{t.footer.tagline}</p>
             </div>
           </div>
-          <p className="text-[0.72rem]">{t.footer.rights}</p>
+
+          <div className="flex flex-col sm:flex-row items-center gap-[0.75rem] sm:gap-[1.25rem]">
+            <a
+              href={KOVA_INFO.socials.instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-[0.4rem] border-[1px] border-white/20 px-[0.8rem] py-[0.4rem] rounded-[2px] text-[0.7rem] font-medium uppercase tracking-[0.12em] text-[#FAF7F2] hover:border-[#DFA978] hover:text-[#DFA978] transition-colors"
+            >
+              <InstagramIcon className="w-[0.85rem] h-[0.85rem]" />
+              <span>{KOVA_INFO.socials.instagram}</span>
+            </a>
+            <p className="text-[0.72rem]">{t.footer.rights}</p>
+          </div>
         </div>
       </footer>
     </div>
